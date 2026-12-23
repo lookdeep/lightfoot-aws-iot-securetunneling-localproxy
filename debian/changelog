@@ -1,3 +1,15 @@
+aws-iot-securetunneling-localproxy (3.1.2-3) resolute; urgency=medium
+
+  * LD-2621: link static OpenSSL 3.5.10 instead of noble's 3.0.13, so the TLS
+    connection to AWS offers the post-quantum hybrid X25519MLKEM768 first
+  * Built from source commit dae4b6c7bfeb07a9bca04f986a6b175a9b6f3060
+    with Dockerfile.lookdeep-build (arm64: a parallelised copy of it); no
+    change in src/
+  * sha256 amd64 64058b1e557faf2a3f01156eaa658f13c9e9ea6050278db0ed6c9cb93b190f4b
+  * sha256 arm64 216e5a99d6894673430f555aee8669901b2241bf9c3d1ebb29a2bbdb74518813
+
+ -- James Eitzmann <james@lookdeep.health>  Tue, 22 Dec 2026 14:57:06 -0500
+
 aws-iot-securetunneling-localproxy (3.1.2-2) resolute; urgency=medium
 
   * arm64 + amd64 binaries (static boost 1.87, noble toolchain; runs on noble+resolute, NOT bookworm) for the lightfoot-resolute repo

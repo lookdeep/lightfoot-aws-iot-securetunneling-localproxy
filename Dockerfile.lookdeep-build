@@ -28,7 +28,6 @@ RUN apt-get update && \
         git-lfs \
         kmod \
         libelf-dev \
-        libssl-dev \
         openssh-client \
         pristine-lfs \
         rsync \
@@ -44,6 +43,19 @@ RUN apt-get update && \
 # 	make && \
 # 	make install
 # 
+# OpenSSL 3.5 LTS, static, in a private prefix: noble's 3.0.13 has no ML-KEM, and 3.5 offers
+# X25519MLKEM768 first by default. libssl-dev is deliberately not installed above, so 3.0.13
+# cannot be linked by accident. openssldir is the compiled-in CA path and must stay /usr/lib/ssl.
+ARG OPENSSL_VERSION=3.5.10
+ARG OPENSSL_SHA256=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+RUN wget https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz -O /tmp/openssl-${OPENSSL_VERSION}.tar.gz && \
+		echo "${OPENSSL_SHA256}  /tmp/openssl-${OPENSSL_VERSION}.tar.gz" | sha256sum -c - && \
+		tar xzf /tmp/openssl-${OPENSSL_VERSION}.tar.gz && \
+		cd openssl-${OPENSSL_VERSION} && \
+		./config no-shared no-tests --prefix=/opt/openssl-3.5 --libdir=lib --openssldir=/usr/lib/ssl && \
+		make -j"$(nproc)" && \
+		make install_sw
+
 RUN wget https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.gz -O /tmp/boost_1_87_0.tar.gz && \
 		tar xzvf /tmp/boost_1_87_0.tar.gz && \
 		cd boost_1_87_0 && \
@@ -79,7 +91,7 @@ RUN cd localproxy && \
  	rm -rf build/ && \
  	mkdir build && \
  	cd build && \
- 	cmake ../ && \
+ 	cmake -DOPENSSL_ROOT_DIR=/opt/openssl-3.5 ../ && \
  	make
 
 RUN echo "alias ll='ls -lrtF'" >> /root/.bashrc
